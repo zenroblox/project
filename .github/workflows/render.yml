@@ -31,7 +31,10 @@ jobs:
         with: { python-version: "3.11" }
       - name: Buka project.zip
         run: |
-          mkdir -p build && unzip -q project.zip -d build
+          Z=$(find . -maxdepth 4 -iname 'project*.zip' -not -path './build/*' | head -1)
+          echo "zip ditemukan: $Z"
+          if [ -z "$Z" ]; then echo "project.zip tidak ada di repo. File di repo:"; find . -maxdepth 3 -not -path './.git/*' | head -50; exit 1; fi
+          mkdir -p build && unzip -q "$Z" -d build
           ls build | head -30
       - name: Pasang paket Node
         working-directory: build
@@ -98,7 +101,12 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2 libpango-1.0-0 libcairo2 libasound2t64 || sudo apt-get install -y libasound2
-      - run: mkdir -p build && unzip -q project.zip -d build
+      - name: Buka project.zip
+        run: |
+          Z=$(find . -maxdepth 4 -iname 'project*.zip' -not -path './build/*' | head -1)
+          echo "zip ditemukan: $Z"
+          if [ -z "$Z" ]; then echo "project.zip tidak ada di repo. File di repo:"; find . -maxdepth 3 -not -path './.git/*' | head -50; exit 1; fi
+          mkdir -p build && unzip -q "$Z" -d build
       - working-directory: build
         run: npm install --no-audit --no-fund
       - uses: actions/download-artifact@v4
@@ -145,7 +153,12 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2 libpango-1.0-0 libcairo2 libasound2t64 || sudo apt-get install -y libasound2
-      - run: mkdir -p build && unzip -q project.zip -d build
+      - name: Buka project.zip
+        run: |
+          Z=$(find . -maxdepth 4 -iname 'project*.zip' -not -path './build/*' | head -1)
+          echo "zip ditemukan: $Z"
+          if [ -z "$Z" ]; then echo "project.zip tidak ada di repo. File di repo:"; find . -maxdepth 3 -not -path './.git/*' | head -50; exit 1; fi
+          mkdir -p build && unzip -q "$Z" -d build
       - working-directory: build
         run: npm install --no-audit --no-fund
       - uses: actions/download-artifact@v4
